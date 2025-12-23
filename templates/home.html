@@ -1,0 +1,27 @@
+{% extends "base.html" %} {% block content %}
+<section class="hero">
+  <h1>Waste Management.<br /><span class="gradient-text">Reimagined.</span></h1>
+  <p class="subtitle">Powered by NVIDIA RTX & Advanced Neural Networks. accuracy meets speed.</p>
+  <div style="margin-top: 20px;">
+    <a href="/dashboard" class="btn-cta" style="padding: 15px 40px; font-size: 1.1rem;">Try Demo Live</a>
+  </div>
+</section>
+<div>
+  <div id="features" style="max-width: 1000px; margin: 0 auto; padding: 100px 20px 50px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+    <div class="card">
+      <h3 style="margin-top:0;">Real-time Inference</h3>
+      <p style="color: gray; font-size: 0.9rem; line-height: 1.5;">Processing at 60 FPS using asynchronous GPU threading. Zero latency feedback loop.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Privacy First</h3>
+      <p style="color: gray; font-size: 0.9rem; line-height: 1.5;">Local processing. No video data ever leaves your premise. Secure by design.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Analytics Ready</h3>
+      <p style="color: gray; font-size: 0.9rem; line-height: 1.5;">Track waste distribution and optimize disposal workflow with live data.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

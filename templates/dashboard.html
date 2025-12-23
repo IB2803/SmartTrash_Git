@@ -1,0 +1,116 @@
+{% extends "base.html" %} {% block content %}
+<div class="dashboard-container">
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px;">
+      <h2 style="margin: 0;">Vision Source</h2>
+      <div class="tab-switcher">
+        <button onclick="switchMode('live')" id="btn-live" class="active">Live Cam</button>
+        <button onclick="switchMode('upload')" id="btn-upload">Upload File</button>
+      </div>
+    </div>
+
+    <div id="live-view" class="view-mode">
+      <div class="video-frame">
+        <img src="{{ url_for('video_feed') }}" alt="AI Vision" />
+      </div>
+      <div style="margin-top: 10px; font-size: 0.8rem; color: #666; text-align: center;">● Live Inference via NVIDIA RTX 3050</div>
+    </div>
+
+    <div id="upload-view" class="view-mode" style="display: none;">
+      <div class="upload-area" id="drop-area">
+        <input type="file" id="fileElem" accept="image/*" onchange="handleFiles(this.files)" />
+        <label class="button" for="fileElem">Select Image</label>
+        <p style="margin-top: 10px; color: gray;">or drag and drop here</p>
+      </div>
+
+      <div id="result-container" style="display: none; text-align: center; margin-top: 20px;">
+        <img id="result-image" src="" style="max-width: 100%; border-radius: 12px; border: 1px solid #444;" />
+        <br />
+        <button onclick="resetUpload()" class="btn-cta" style="margin-top: 15px; background: #333; color: white; border: 1px solid #555;">Scan Another</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="stat-grid">
+      <div class="mini-card">
+        <h4>Total Items</h4>
+        <div class="val" id="total_val">0</div>
+      </div>
+      <div class="mini-card">
+        <h4>Avg. Confidence</h4>
+        <div class="val" id="confidence_val" style="color: #34c759;">0%</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size: 1.2rem; margin-top: 0;">Composition</h3>
+      <div class="chart-container">
+        <canvas id="wasteChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px; height: 200px; overflow-y: auto;">
+      <h3 style="font-size: 1rem; margin-top: 0; color: gray;">System Logs</h3>
+      <ul style="list-style: none; padding: 0; font-size: 0.85rem; color: #666;" id="log-list">
+        <li>[System] AI Model Loaded on GPU 0</li>
+        <li>[System] Web Interface Ready</li>
+        <li>[System] Upload Module Active</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/chart.js') }}"></script>
+
+<script>
+  // Fungsi Ganti Tab
+  function switchMode(mode) {
+      document.getElementById('live-view').style.display = (mode === 'live') ? 'block' : 'none';
+      document.getElementById('upload-view').style.display = (mode === 'upload') ? 'block' : 'none';
+
+      // Update tombol active
+      document.getElementById('btn-live').classList.toggle('active', mode === 'live');
+      document.getElementById('btn-upload').classList.toggle('active', mode === 'upload');
+  }
+
+  // Fungsi Handle Upload
+  function handleFiles(files) {
+      const file = files[0];
+      if (!file) return;
+
+      // Tampilkan Loading
+      document.querySelector('.upload-area').style.opacity = '0.5';
+      document.querySelector('.upload-area label').innerText = "Analyzing...";
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      fetch('/detect_upload', {
+          method: 'POST',
+          body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+          // Tampilkan Hasil
+          document.querySelector('.upload-area').style.display = 'none';
+          document.getElementById('result-container').style.display = 'block';
+          document.getElementById('result-image').src = data.url + "?t=" + new Date().getTime();
+      })
+      .catch(error => {
+          console.error('Error:', error);
+          alert("Gagal memproses gambar.");
+          resetUpload();
+      });
+  }
+
+  function resetUpload() {
+      document.querySelector('.upload-area').style.display = 'block';
+      document.querySelector('.upload-area').style.opacity = '1';
+      document.querySelector('.upload-area label').innerText = "Select Image";
+      document.getElementById('result-container').style.display = 'none';
+      document.getElementById('fileElem').value = "";
+  }
+</script>
+
+{% endblock %}
